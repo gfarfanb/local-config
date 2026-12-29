@@ -3,6 +3,6 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-chmod +x "$root/hooks/post-commit" "$root/sync-all"
+chmod +x "$root/hooks/post-commit" "$root/sync-all" "$root/pi/sync-pi"
 git -C "$root" config core.hooksPath hooks
 echo "Installed git hooks (core.hooksPath=hooks)"

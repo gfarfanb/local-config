@@ -3,9 +3,9 @@ root="$(git rev-parse --show-toplevel)" || exit 0
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*)
     win_root="$(cygpath -w "$root" 2>/dev/null || echo "$root")"
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$win_root\\sync-all.ps1"
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$win_root\\sync-all.ps1" -Verbose
     ;;
   *)
-    [ -x "$root/sync-all" ] && "$root/sync-all"
+    [ -x "$root/sync-all" ] && "$root/sync-all" -v
     ;;
 esac

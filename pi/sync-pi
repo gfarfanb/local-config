@@ -3,6 +3,13 @@
 # Only copies changed/new files; leaves unrelated destination files untouched.
 set -euo pipefail
 
+verbose=0
+case "${1:-}" in
+  -v|--verbose) verbose=1 ;;
+  "") ;;
+  *) echo "usage: $0 [-v|--verbose]" >&2; exit 2 ;;
+esac
+
 src_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 dest_root="${PI_AGENT_DIR:-$HOME/.pi/agent}"
 
@@ -11,5 +18,7 @@ for dir in agents skills extensions prompts; do
   [ -d "$src" ] || continue
   dest="$dest_root/$dir"
   mkdir -p "$dest"
-  rsync -a "$src/" "$dest/"
+  rsync_opts=(-a)
+  [ "$verbose" -eq 1 ] && rsync_opts=(-cavP)
+  rsync "${rsync_opts[@]}" "$src/" "$dest/"
 done

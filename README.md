@@ -41,4 +41,4 @@ Rules:
 - Extra files already in the destination are left untouched.
 - Override the destination root with `PI_AGENT_DIR` if needed.
 
-You can also run `./sync-all` / `.\sync-all.ps1` manually at any time.
+You can also run `./sync-all` / `.\sync-all.ps1` manually at any time. Pass `-v`/`--verbose` to list changed and unchanged files as they sync.
