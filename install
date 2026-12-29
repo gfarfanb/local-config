@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Enable the repo's git hooks (post-commit -> sync-all).
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+chmod +x "$root/hooks/post-commit" "$root/sync-all"
+git -C "$root" config core.hooksPath hooks
+echo "Installed git hooks (core.hooksPath=hooks)"

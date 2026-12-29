@@ -1,21 +1,44 @@
+# local-config
 
-# agent-config
+Personal configuration files, kept in one repo. Currently only Pi configs are managed.
 
-AI agent configuration files.
+## Setup
 
-## Extensions
+Git hooks are not cloned with a repo, so enable them once per clone:
 
-Pi extensions live in three locations that must stay in sync:
+```bash
+./install
+```
 
-| File | Role |
+On Windows (e.g. Git Bash/PowerShell):
+
+```powershell
+./install.ps1
+```
+
+This sets `core.hooksPath=hooks`, so every commit runs `hooks/post-commit`.
+
+## How sync works
+
+After each commit, `hooks/post-commit` runs:
+
+- `sync-all` (Linux/macOS/Git Bash) or `sync-all.ps1` (Windows)
+- which calls `pi/sync-pi` / `pi/sync-pi.ps1`
+
+Sync copies files from this repo (source of truth) to their runtime locations:
+
+| Source | Destination |
 |---|---|
-| `Pi/extensions/src/<name>/spec.md` | Design spec — intent, rationale, usage |
-| `Pi/extensions/<name>.ts` | Canonical source — the extension implementation |
-| `~/.pi/agent/extensions/<name>.ts` | Runtime copy — auto-discovered by Pi on `/reload` |
+| `pi/agents/` | `~/.pi/agent/agents/` |
+| `pi/skills/` | `~/.pi/agent/skills/` |
+| `pi/extensions/` | `~/.pi/agent/extensions/` |
+| `pi/prompts/` | `~/.pi/agent/prompts/` |
 
-**When implementing or updating an extension:**
+Rules:
 
-1. Edit `Pi/extensions/<name>.ts` (the canonical source)
-2. Update `Pi/extensions/src/<name>/spec.md` if the design changes
-3. Copy the source to `~/.pi/agent/extensions/<name>.ts`
-4. Run `/reload` in Pi (or restart) to activate
+- Missing source directories are skipped.
+- Only changed or new files are copied; matching destination files are overwritten.
+- Extra files already in the destination are left untouched.
+- Override the destination root with `PI_AGENT_DIR` if needed.
+
+You can also run `./sync-all` / `.\sync-all.ps1` manually at any time.
