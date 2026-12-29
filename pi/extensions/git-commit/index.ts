@@ -7,24 +7,28 @@ import {
 
 const SESSION_MARKER = "git-commit-session";
 
-const COMMIT_PROMPT = `Generate a proper commit message based on the current uncommitted project changes. Use this commit as pattern:
+const COMMIT_PROMPT = `Generate a proper commit message based on the current uncommitted project changes. Prefix the first line with the current git branch name followed by ": ". Use this commit as pattern:
 
 \`\`\`
-Refactor logic to use batch processing and improve error handling
+<branch>: Refactor module to use batch processing and improve error handling
 
 - Replace the individual save operation with batch update method
-- Add files cleanup on operation failure
-- Track and remove failed records from content
+- Add file cleanup on failure
+- Track and remove failed records from collection
 - Update tests to reflect batch processing changes
 \`\`\`
 
 Only if the changes can be defined in one line use this pattern:
 
 \`\`\`
-Add job queue into policy statement to grant send-message, receive-message, and delete-message
+<branch>: Add queue retry logic and update handler registration
 \`\`\`
 
 **Guidelines**
+- Get the current branch name with `git branch --show-current` and use it as the `<branch>` prefix.
+- Describe only code-level work: architecture decisions, refactors, types, interfaces, tests, performance, error handling.
+- Never include business names, person or company names, product names, domain concepts, business rules, or feature/requirement descriptions.
+- Use generic technical wording (module, handler, service, client, repository, store, record, entity, config, endpoint, parser, serializer).
 - Don't do a deep review, just the uncommitted changes summary, be brief on the message.
 - Don't do the commit by yourself.
 - Don't copy the message to the clipboard; the user will choose what to do with it.
