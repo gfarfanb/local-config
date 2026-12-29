@@ -32,13 +32,7 @@ Add job queue into policy statement to grant send-message, receive-message, and 
 
 const REVIEW_PROMPT = `Review the current uncommitted changes again and generate an updated commit message following the same rules. Reply with ONLY the commit message.`;
 
-const OPTIONS = [
-	"Apply commit",
-	"Add and commit",
-	"Only copy message",
-	"Review changes again",
-	"Esc",
-];
+const OPTIONS = ["Apply commit", "Add and commit", "Only copy message", "Review changes again"];
 
 let pendingCommit = false;
 
@@ -115,7 +109,13 @@ async function runAction(
 	}
 
 	if (choice === "Review changes again") {
-		pi.sendUserMessage(REVIEW_PROMPT);
+		const extra = await ctx.ui.input("Additional instructions (optional):");
+		if (extra === undefined) {
+			ctx.ui.notify("Cancelled", "info");
+			return "done";
+		}
+		const trimmed = extra.trim();
+		pi.sendUserMessage(trimmed ? `${REVIEW_PROMPT}\n\nAdditional instructions: ${trimmed}` : REVIEW_PROMPT);
 		return "retry";
 	}
 
@@ -124,7 +124,7 @@ async function runAction(
 
 async function showCommitDialog(pi: ExtensionAPI, ctx: ExtensionContext, message: string) {
 	const choice = await ctx.ui.select(`Commit message:\n\n${message}`, OPTIONS);
-	if (!choice || choice === "Esc") {
+	if (!choice) {
 		pendingCommit = false;
 		ctx.ui.notify("Cancelled", "info");
 		return;
@@ -156,7 +156,9 @@ export default function (pi: ExtensionAPI) {
 
 	pi.registerCommand("git-commit", {
 		description: "Generate and apply a commit for uncommitted changes in a fresh session",
-		handler: async (_args, ctx) => {
+		handler: async (args, ctx) => {
+			const trimmed = args.trim();
+			const prompt = trimmed ? `${COMMIT_PROMPT}\n\nAdditional instructions: ${trimmed}` : COMMIT_PROMPT;
 			const result = await ctx.newSession({
 				parentSession: ctx.sessionManager.getSessionFile(),
 				setup: (sessionManager) => {
@@ -165,7 +167,7 @@ export default function (pi: ExtensionAPI) {
 				},
 				withSession: async (replacementCtx) => {
 					replacementCtx.ui.notify("Reviewing uncommitted changes...", "info");
-					await replacementCtx.sendUserMessage(COMMIT_PROMPT);
+					await replacementCtx.sendUserMessage(prompt);
 				},
 			});
 			if (result.cancelled) ctx.ui.notify("New session cancelled", "info");
