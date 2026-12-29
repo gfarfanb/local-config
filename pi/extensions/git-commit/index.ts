@@ -25,7 +25,7 @@ Only if the changes can be defined in one line use this pattern:
 \`\`\`
 
 **Guidelines**
-- Get the current branch name with `git branch --show-current` and use it as the `<branch>` prefix.
+- Get the current branch name with \`git branch --show-current\` and use it as the \`<branch>\` prefix.
 - Describe only code-level work: architecture decisions, refactors, types, interfaces, tests, performance, error handling.
 - Never include business names, person or company names, product names, domain concepts, business rules, or feature/requirement descriptions.
 - Use generic technical wording (module, handler, service, client, repository, store, record, entity, config, endpoint, parser, serializer).
