@@ -5,3 +5,4 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'pi\sync-pi.ps1') @PSBoundParameters
+& (Join-Path $PSScriptRoot 'nvim\sync-nvim.ps1') @PSBoundParameters

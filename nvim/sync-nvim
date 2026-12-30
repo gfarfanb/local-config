@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Sync nvim config from this repo (source of truth) to ~/.config/nvim.
+# Only copies changed/new files; leaves unrelated destination files untouched.
+set -euo pipefail
+
+verbose=0
+case "${1:-}" in
+  -v|--verbose) verbose=1 ;;
+  "") ;;
+  *) echo "usage: $0 [-v|--verbose]" >&2; exit 2 ;;
+esac
+
+src_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+dest_root="${NVIM_CONFIG_DIR:-$HOME/.config/nvim}"
+
+mkdir -p "$dest_root"
+rsync_opts=(-a)
+[ "$verbose" -eq 1 ] && rsync_opts=(-cavP)
+rsync "${rsync_opts[@]}" "$src_root/" "$dest_root/"

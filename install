@@ -1,8 +1,25 @@
 #!/usr/bin/env bash
-# Enable the repo's git hooks (post-commit -> sync-all).
+# Enable the repo's git hooks (post-commit -> sync-all) and install nvim config.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-chmod +x "$root/hooks/post-commit" "$root/sync-all" "$root/pi/sync-pi"
+
+echo "Installing git hooks..."
+chmod +x "$root/hooks/post-commit" "$root/sync-all" "$root/pi/sync-pi" "$root/nvim/sync-nvim"
 git -C "$root" config core.hooksPath hooks
 echo "Installed git hooks (core.hooksPath=hooks)"
+
+echo "Removing existing nvim state..."
+rm -rf "$HOME/.config/nvim"
+rm -rf "$HOME/.local/share/nvim"
+rm -rf "$HOME/.local/state/nvim"
+rm -rf "$HOME/.cache/nvim"
+
+echo "Linking nvim config..."
+mkdir -p "$HOME/.config"
+if ln -s "$root/nvim" "$HOME/.config/nvim"; then
+  echo "Linked $HOME/.config/nvim -> $root/nvim"
+else
+  echo "Symlink failed; falling back to nvim/sync-nvim -v"
+  "$root/nvim/sync-nvim" -v
+fi
