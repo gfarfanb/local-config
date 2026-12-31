@@ -10,6 +10,9 @@ $srcRoot = $PSScriptRoot
 $destRoot = if ($env:NVIM_CONFIG_DIR) { $env:NVIM_CONFIG_DIR }
     elseif ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'nvim' }
     else { Join-Path $HOME '.config\nvim' }
+$destItem = Get-Item -LiteralPath $destRoot -Force -ErrorAction SilentlyContinue
+if ($destItem -and $destItem.LinkType) { exit 0 }
+
 $copied = 0
 $unchanged = 0
 
