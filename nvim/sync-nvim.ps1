@@ -7,7 +7,9 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $srcRoot = $PSScriptRoot
-$destRoot = if ($env:NVIM_CONFIG_DIR) { $env:NVIM_CONFIG_DIR } else { Join-Path $HOME '.config\nvim' }
+$destRoot = if ($env:NVIM_CONFIG_DIR) { $env:NVIM_CONFIG_DIR }
+    elseif ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'nvim' }
+    else { Join-Path $HOME '.config\nvim' }
 $copied = 0
 $unchanged = 0
 
