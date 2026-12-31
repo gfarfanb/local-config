@@ -20,6 +20,11 @@ mkdir -p "$HOME/.config"
 if ln -s "$root/nvim" "$HOME/.config/nvim"; then
   echo "Linked $HOME/.config/nvim -> $root/nvim"
 else
-  echo "Symlink failed; falling back to nvim/sync-nvim -v"
-  "$root/nvim/sync-nvim" -v
+  echo "Symlink failed. Create it manually with:"
+  echo "  ln -s \"$root/nvim\" \"$HOME/.config/nvim\""
+  read -r -p "Proceed with fallback nvim/sync-nvim -v? [y/N] " reply || reply=""
+  case "$reply" in
+    [yY]*) "$root/nvim/sync-nvim" -v ;;
+    *) echo "Skipping fallback; continuing normally." ;;
+  esac
 fi

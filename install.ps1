@@ -16,6 +16,12 @@ try {
   New-Item -ItemType SymbolicLink -Path "$env:LOCALAPPDATA\nvim" -Target "$PSScriptRoot\nvim" | Out-Null
   Write-Host "Linked $env:LOCALAPPDATA\nvim -> $PSScriptRoot\nvim"
 } catch {
-  Write-Host 'Symlink failed; falling back to nvim/sync-nvim.ps1 -v'
-  & (Join-Path $PSScriptRoot 'nvim\sync-nvim.ps1') -Verbose
+  Write-Host 'Symlink failed. Create it manually with:'
+  Write-Host ('  New-Item -ItemType SymbolicLink -Path "' + (Join-Path $env:LOCALAPPDATA 'nvim') + '" -Target "' + (Join-Path $PSScriptRoot 'nvim') + '"')
+  $reply = Read-Host 'Proceed with fallback nvim/sync-nvim.ps1 -Verbose? [y/N]'
+  if ($reply -match '^[yY]') {
+    & (Join-Path $PSScriptRoot 'nvim\sync-nvim.ps1') -Verbose
+  } else {
+    Write-Host 'Skipping fallback; continuing normally.'
+  }
 }
