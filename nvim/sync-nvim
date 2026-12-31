@@ -13,6 +13,7 @@ esac
 src_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 dest_root="${NVIM_CONFIG_DIR:-$HOME/.config/nvim}"
 
+[ -L "$dest_root" ] && exit 0
 mkdir -p "$dest_root"
 rsync_opts=(-a)
 [ "$verbose" -eq 1 ] && rsync_opts=(-cavP)
